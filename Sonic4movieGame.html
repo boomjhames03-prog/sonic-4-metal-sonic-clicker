@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Sonic 4: Metal Sonic Clicker - EGGMAN UPDATE</title>
+    <style>
+        body {
+            background-color: #050510;
+            color: white;
+            font-family: 'Arial Black', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .stats { font-size: 50px; color: #00d2ff; text-shadow: 0 0 15px #00d2ff; }
+        
+        #combo-container {
+            margin-top: 10px;
+            text-align: center;
+            transition: opacity 0.3s;
+        }
+        #combo-text { font-size: 25px; color: #ff00ff; text-shadow: 0 0 10px #ff00ff; }
+        #combo-bar-bg { width: 150px; height: 10px; background: #222; border-radius: 5px; margin: 5px auto; }
+        #combo-bar-fill { width: 0%; height: 100%; background: #ff00ff; border-radius: 5px; transition: width 0.1s linear; }
+
+        #char-name { font-size: 30px; margin-bottom: 10px; height: 40px; text-transform: uppercase; }
+
+        #emerald {
+            width: 180px;
+            cursor: pointer;
+            filter: drop-shadow(0 0 20px blue);
+            transition: transform 0.05s;
+        }
+        #emerald:active { transform: scale(0.95); }
+
+        .hidden { display: none !important; }
+        #surprise-screen { text-align: center; animation: aparece 0.8s ease-out forwards; }
+        #metal-sonic-img { max-width: 90%; max-height: 65vh; filter: drop-shadow(0 0 25px red); }
+
+        @keyframes aparece {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="sfx-jump"><source src="https://store.soundeffectgenerator.org/instants/jump-sound-effect/912414a8-sonic-jump.mp3" type="audio/mpeg"></audio>
+    <audio id="bgm-game" loop><source src="https://s3-us-west-2.amazonaws.com/shq-media/media/games/soniccd/mp3/sonicboom-fastremix-s.mp3" type="audio/mpeg"></audio>
+    <audio id="bgm-metal"><source src="https://s3-us-west-2.amazonaws.com/shq-media/media/games/soniccd/mp3/jp_game_over.mp3" type="audio/mpeg"></audio>
+
+    <div id="game-screen">
+        <div id="char-name" style="color: #00d2ff;">SONIC</div>
+        <div class="stats">CLICKS: <span id="counter">0</span></div>
+        
+        <div id="combo-container" style="opacity: 0;">
+            <div id="combo-text">COMBO X1</div>
+            <div id="combo-bar-bg"><div id="combo-bar-fill"></div></div>
+        </div>
+
+        <svg id="emerald" viewBox="0 0 100 100" onclick="clickGame()">
+            <polygon id="emerald-fill" points="50,5 90,30 90,70 50,95 10,70 10,30" fill="blue" stroke="white" stroke-width="2"/>
+        </svg>
+    </div>
+
+    <div id="surprise-screen" class="hidden">
+        <h1 style="color:red; font-size:50px;">METAL SONIC!</h1>
+        <img id="metal-sonic-img" src="https://static.wikia.nocookie.net/villains/images/f/f1/Metal_Sonic_SCU.png" alt="Metal Sonic">
+    </div>
+
+    <script>
+        let clicks = 0;
+        let combo = 1;
+        let comboTimer = 0;
+        let musicStarted = false;
+        
+        const sfxJump = document.getElementById('sfx-jump');
+        const bgmGame = document.getElementById('bgm-game');
+        const bgmMetal = document.getElementById('bgm-metal');
+        const charName = document.getElementById('char-name');
+        const fill = document.getElementById('emerald-fill');
+        const emerald = document.getElementById('emerald');
+        const comboBar = document.getElementById('combo-bar-fill');
+        const comboText = document.getElementById('combo-text');
+        const comboContainer = document.getElementById('combo-container');
+
+        function clickGame() {
+            sfxJump.currentTime = 0;
+            sfxJump.play();
+            if (!musicStarted) { bgmGame.play(); musicStarted = true; }
+
+            comboTimer = 100;
+            comboContainer.style.opacity = "1";
+            combo = Math.floor(clicks / 20) + 1; 
+            if(combo > 5) combo = 5;
+            
+            clicks += combo;
+            document.getElementById('counter').innerText = clicks;
+
+            updateVisuals();
+        }
+
+        setInterval(() => {
+            if (comboTimer > 0) {
+                comboTimer -= 2; 
+                comboBar.style.width = comboTimer + "%";
+            } else {
+                comboContainer.style.opacity = "0";
+                combo = 1;
+            }
+        }, 50);
+
+        function updateVisuals() {
+            comboText.innerText = "COMBO X" + combo;
+
+            if (clicks >= 100) {
+                bgmGame.pause(); bgmMetal.play();
+                document.getElementById('game-screen').classList.add('hidden');
+                document.getElementById('surprise-screen').classList.remove('hidden');
+                document.body.style.backgroundColor = "black";
+            } 
+            else if (clicks >= 80) { updateStage("ROBOTNIK", "#8B0000"); } // Vermelho Escuro
+            else if (clicks >= 50) { updateStage("AMY", "#ff66cc"); } 
+            else if (clicks >= 40) { updateStage("SHADOW", "#ff8800"); } 
+            else if (clicks >= 30) { updateStage("KNUCKLES", "red"); } 
+            else if (clicks >= 20) { updateStage("TAILS", "yellow"); }
+        }
+
+        function updateStage(name, color) {
+            charName.innerText = name;
+            charName.style.color = color;
+            charName.style.textShadow = `0 0 15px ${color}`;
+            fill.setAttribute('fill', color);
+            emerald.style.filter = `drop-shadow(0 0 20px ${color})`;
+        }
+    </script>
+</body>
+</html>
